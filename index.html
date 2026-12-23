@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes films</title>
+<style>
+  body { background:#111; color:#fff; font-family:Arial,sans-serif; margin:0; padding:30px; }
+  h1 { font-size:42px; margin:0 0 20px; }
+  h2 { font-size:30px; margin:30px 0 15px; }
+  .sites { display:flex; flex-wrap:wrap; gap:20px; }
+  .site { background:#e50914; color:#fff; font-size:32px; padding:25px 40px; border-radius:14px; text-decoration:none; }
+  .site:focus, button:focus, input:focus, select:focus { outline:6px solid #fff; transform:scale(1.07); }
+  .ajout { display:flex; flex-wrap:wrap; gap:15px; margin-bottom:20px; }
+  input, select, button { font-size:28px; padding:15px; border-radius:10px; border:none; }
+  button { background:#2a7de1; color:#fff; }
+  .colonnes { display:flex; gap:30px; }
+  .col { flex:1; background:#1e1e1e; border-radius:14px; padding:20px; }
+  .film { background:#2c2c2c; border-radius:10px; padding:15px; margin-bottom:12px; font-size:26px; }
+  .film button { font-size:20px; padding:8px 14px; margin:8px 6px 0 0; }
+</style>
+</head>
+<body>
+<h1>Mes films</h1>
+
+<h2>Mes sites</h2>
+<div class="sites" id="sites"></div>
+
+<h2>Ajouter un film</h2>
+<div class="ajout">
+  <input id="titre" placeholder="Titre du film">
+  <select id="etat">
+    <option value="avoir">À voir</option>
+    <option value="encours">En cours</option>
+    <option value="vu">Vu</option>
+  </select>
+  <button onclick="ajouter()">Ajouter</button>
+</div>
+
+<div class="colonnes">
+  <div class="col"><h2>À voir</h2><div id="avoir"></div></div>
+  <div class="col"><h2>En cours</h2><div id="encours"></div></div>
+  <div class="col"><h2>Vus</h2><div id="vu"></div></div>
+</div>
+
+<script>
+  // Mets ici tes vrais sites
+  var sites = [
+    { nom: "Miaw", adresse: "https://miaw.tv" },
+    { nom: "Cinejoy", adresse: "https://cinejoy.pk" }
+  ];
+
+  var films = JSON.parse(localStorage.getItem("films") || "[]");
+
+  function afficherSites() {
+    var zone = document.getElementById("sites");
+    zone.innerHTML = "";
+    sites.forEach(function (s) {
+      var a = document.createElement("a");
+      a.className = "site";
+      a.href = s.adresse;
+      a.textContent = s.nom;
+      zone.appendChild(a);
+    });
+  }
+
+  function sauver() {
+    localStorage.setItem("films", JSON.stringify(films));
+    afficherFilms();
+  }
+
+  function ajouter() {
+    var titre = document.getElementById("titre").value.trim();
+    if (!titre) return;
+    films.push({ titre: titre, etat: document.getElementById("etat").value });
+    document.getElementById("titre").value = "";
+    sauver();
+  }
+
+  function changer(i, etat) { films[i].etat = etat; sauver(); }
+  function supprimer(i) { films.splice(i, 1); sauver(); }
+
+  function afficherFilms() {
+    ["avoir", "encours", "vu"].forEach(function (etat) {
+      var zone = document.getElementById(etat);
+      zone.innerHTML = "";
+      films.forEach(function (f, i) {
+        if (f.etat !== etat) return;
+        var d = document.createElement("div");
+        d.className = "film";
+        d.innerHTML = f.titre +
+          '<br><button onclick="changer(' + i + ',\'avoir\')">À voir</button>' +
+          '<button onclick="changer(' + i + ',\'encours\')">En cours</button>' +
+          '<button onclick="changer(' + i + ',\'vu\')">Vu</button>' +
+          '<button onclick="supprimer(' + i + ')">Supprimer</button>';
+        zone.appendChild(d);
+      });
+    });
+  }
+
+  afficherSites();
+  afficherFilms();
+</script>
+</body>
+</html>
